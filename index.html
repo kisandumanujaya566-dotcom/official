@@ -4,6 +4,9 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Kisandu Manujaya — Subject Hub</title>
+<link rel="icon" type="image/webp" href="k.webp" />
+<link rel="apple-touch-icon" href="k.webp" />
+<link rel="shortcut icon" type="image/webp" href="k.webp" />
 <style>
   :root {
     --bg: #ffffff;
@@ -110,6 +113,21 @@
     gap: 12px; padding: 14px 0; flex-wrap: wrap;
   }
 
+  .brand-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-logo {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    object-fit: cover;
+    border: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+
   /* BRAND TEXT ANIMATION */
   .brand {
     position: relative;
@@ -133,11 +151,14 @@
     -webkit-text-fill-color: transparent;
     transition: background-position 0.65s ease, text-shadow 0.3s ease, filter 0.3s ease, transform 0.2s ease;
   }
+  .brand-wrap:hover .brand,
+  .brand-wrap:focus-visible .brand,
   .brand:hover,
   .brand:focus-visible {
     background-position: 0% 0;
     filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.45));
   }
+  .brand-wrap:active .brand,
   .brand:active { transform: scale(1.03); }
 
   .links { display: flex; gap: 16px; color: var(--text); font-size: 0.94rem; font-weight: 700; flex-wrap: wrap; }
@@ -605,7 +626,10 @@
 
   <header class="nav">
     <div class="container nav-inner">
-      <a class="brand" href="#top" data-glow-color="rgba(56, 189, 248, 0.28)">Kisandu Manujaya</a>
+      <a class="brand-wrap" href="#top" data-glow-color="rgba(56, 189, 248, 0.28)">
+        <img class="brand-logo" src="k.webp" alt="Kisandu Manujaya logo" />
+        <span class="brand">Kisandu Manujaya</span>
+      </a>
       <nav class="links">
         <a href="#results" data-glow-color="rgba(245, 158, 11, 0.26)">Subjects</a>
         <a href="#mentor" data-glow-color="rgba(245, 158, 11, 0.24)">Mentor</a>
@@ -777,13 +801,13 @@
       },
       {
         tag: "Lock In",
-        title: "Major scam Behind it",
+        title: "Success",
         note: "Watch directly on this website.",
         youtubeId: "vfoWUhtqets"
       },
       {
         tag: "Lock in",
-        title: "Success",
+        title: "Major scam Behind it",
         note: "Watch directly on this website.",
         youtubeId: "cJfsLk2qEFE"
       },
@@ -1229,12 +1253,9 @@
     });
 
     initCelebBox();
-    /* LOAD VIDEOS */
-    document.addEventListener("DOMContentLoaded", renderVideos);
     renderVideos();
     renderConcepts();
     renderSubjects(true);
   </script>
 </body>
 </html>
-```[cite: 1, 2]

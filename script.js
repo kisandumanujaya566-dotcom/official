@@ -1,7 +1,8 @@
 function showTime() {
-	document.getElementById('currentTime').innerHTML = new Date().toUTCString();
+	const el = document.getElementById('currentTime');
+	if (!el) return;
+	el.textContent = new Date().toUTCString();
 }
+
 showTime();
-setInterval(function () {
-	showTime();
-}, 1000);
+setInterval(showTime, 1000);
