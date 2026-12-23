@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kisandu Manujaya — Subject Hub</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f8fafc;
+    --surface-2: #eef2f6;
+    --text: #0f172a;
+    --muted: #334155;
+    --line: rgba(15, 23, 42, 0.16);
+    --accent: #0284c7;
+    --accent-2: #d97706;
+    --gold: #d97706;
+    --gold-bright: #fbbf24;
+    --glow-color: rgba(2, 132, 199, 0.18);
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-weight: 500;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Whole-website reactive background shine layer */
+  .page-shine {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(circle at 50% 25%, var(--glow-color) 0%, rgba(255, 255, 255, 0) 62%),
+      linear-gradient(
+        115deg,
+        transparent 28%,
+        var(--glow-color) 48%,
+        rgba(255, 255, 255, 0.55) 50%,
+        var(--glow-color) 52%,
+        transparent 72%
+      );
+    background-size: 100% 100%, 240% 100%;
+    background-position: center center, 130% 0;
+    opacity: 0.55;
+    transition: background 0.45s ease, opacity 0.35s ease;
+  }
+  body.page-shining .page-shine {
+    opacity: 1;
+    animation: fullPageSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes fullPageSweep {
+    0% { background-position: center center, 135% 0; }
+    100% { background-position: center center, -45% 0; }
+  }
+
+  /* Blue flare burst on click */
+  .blue-flare {
+    position: fixed;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    pointer-events: none;
+    z-index: 50;
+    transform: translate(-50%, -50%) scale(0.25);
+    background: radial-gradient(
+      circle,
+      rgba(224, 242, 254, 0.98) 0%,
+      rgba(56, 189, 248, 0.72) 38%,
+      rgba(2, 132, 199, 0.25) 68%,
+      transparent 100%
+    );
+    box-shadow: 0 0 28px rgba(56, 189, 248, 0.85), 0 0 64px rgba(2, 132, 199, 0.5);
+    animation: blueFlareBurst 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes blueFlareBurst {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(0.25); }
+    65% { opacity: 0.88; transform: translate(-50%, -50%) scale(5.2); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(8.2); }
+  }
+
+  header, main { position: relative; z-index: 1; }
+  a { color: inherit; text-decoration: none; }
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+  /* Subtle click micro-zoom */
+  main {
+    transform-origin: center top;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  main.zoom-pulse { transform: scale(1.018); }
+
+  /* Nav */
+  .nav {
+    position: sticky; top: 0; z-index: 10;
+    backdrop-filter: blur(12px);
+    background: rgba(255, 255, 255, 0.9);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 14px 0; flex-wrap: wrap;
+  }
+
+  /* BRAND TEXT ANIMATION */
+  .brand {
+    position: relative;
+    display: inline-block;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    font-size: 1.15rem;
+    background: linear-gradient(
+      110deg,
+      var(--text) 0%,
+      var(--text) 38%,
+      #ffffff 48%,
+      var(--accent) 52%,
+      var(--text) 62%,
+      var(--text) 100%
+    );
+    background-size: 240% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    transition: background-position 0.65s ease, text-shadow 0.3s ease, filter 0.3s ease, transform 0.2s ease;
+  }
+  .brand:hover,
+  .brand:focus-visible {
+    background-position: 0% 0;
+    filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.45));
+  }
+  .brand:active { transform: scale(1.03); }
+
+  .links { display: flex; gap: 16px; color: var(--text); font-size: 0.94rem; font-weight: 700; flex-wrap: wrap; }
+  .links a {
+    padding: 4px 8px;
+    border-radius: 8px;
+    transition: transform 0.18s ease, color 0.18s ease, background 0.18s ease;
+  }
+  .links a:hover { color: var(--accent); background: rgba(2, 132, 199, 0.1); }
+  .links a:active { transform: scale(1.04); }
+
+  .actions { display: flex; gap: 8px; align-items: center; }
+  .btn {
+    padding: 9px 14px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--text); font-weight: 700; cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.25s ease, border-color 0.2s ease;
+  }
+  .btn:hover { border-color: rgba(2, 132, 199, 0.5); box-shadow: 0 6px 18px rgba(2, 132, 199, 0.16); }
+  .btn:active { transform: scale(1.035); }
+  .btn.primary { background: #0284c7; color: #ffffff; border-color: transparent; }
+  .btn.primary:hover { box-shadow: 0 8px 22px rgba(2, 132, 199, 0.36); }
+
+  /* Hero */
+  .hero { padding: 56px 0 36px; display: grid; gap: 24px; }
+  .eyebrow {
+    display: inline-flex; gap: 8px; align-items: center; width: fit-content;
+    padding: 6px 12px; border-radius: 999px; font-size: 0.84rem; font-weight: 700;
+    background: rgba(2, 132, 199, 0.12); color: #0369a1; border: 1px solid rgba(2, 132, 199, 0.28);
+  }
+  h1 { margin: 0; font-size: clamp(2.1rem, 5vw, 3.6rem); font-weight: 900; line-height: 1.08; letter-spacing: -0.02em; }
+  .lead { max-width: 66ch; color: var(--muted); font-size: 1.06rem; font-weight: 600; margin: 0; }
+  .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px; margin-top: 8px;
+  }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 18px;
+    transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.2s ease;
+  }
+  .kpi:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15, 23, 42, 0.1); }
+  .kpi:active { transform: scale(1.025); }
+  .kpi .num { font-size: 1.95rem; font-weight: 900; color: var(--accent-2); }
+  .kpi .lbl { color: var(--text); font-size: 0.92rem; font-weight: 700; }
+
+  /* Sections */
+  section { padding: 36px 0; }
+  .section-head { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 18px; }
+  h2 { margin: 0; font-size: 1.6rem; font-weight: 900; }
+  h3 { margin: 0 0 8px; font-weight: 800; }
+  .sub { color: var(--muted); font-size: 0.96rem; font-weight: 600; margin: 4px 0 0; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 20px;
+    transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  .card:active { transform: scale(1.02); }
+
+  /* Academic Quotes — only quote text in gold, heading stays dark */
+  .quote-card {
+    position: relative;
+    overflow: hidden;
+    border-color: rgba(217, 119, 6, 0.32);
+    background: linear-gradient(160deg, #fffbeb 0%, #f8fafc 100%);
+  }
+  .quote-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-130%) skewX(-18deg);
+    background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.35), transparent);
+    pointer-events: none;
+  }
+  .quote-card:hover {
+    border-color: rgba(245, 158, 11, 0.72);
+    box-shadow: 0 12px 28px rgba(217, 119, 6, 0.22);
+  }
+  .quote-card:hover::after { animation: quoteSweep 0.9s ease forwards; }
+  @keyframes quoteSweep {
+    0% { transform: translateX(-130%) skewX(-18deg); }
+    100% { transform: translateX(150%) skewX(-18deg); }
+  }
+  .quote-card h3 { color: #0f172a; font-weight: 900; }
+  .quote-text {
+    margin: 6px 0 0;
+    font-size: 0.98rem;
+    font-weight: 800;
+    line-height: 1.65;
+    color: #b45309;
+    text-shadow: 0 1px 8px rgba(245, 158, 11, 0.28);
+  }
+
+  /* Single ap.lk-style Top Celebrates Box */
+  .ap-celeb-shell {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(320px, 1.15fr);
+    gap: 28px;
+    align-items: center;
+    padding: 32px 30px;
+    border-radius: 28px;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+  }
+  @media (max-width: 860px) {
+    .ap-celeb-shell { grid-template-columns: 1fr; padding: 24px 20px; }
+  }
+  .ap-celeb-heading {
+    margin: 0 0 12px;
+    font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.18;
+  }
+  .ap-celeb-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    background: #fef3c7;
+    color: #92400e;
+    margin-bottom: 8px;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+  .ap-celeb-shell.is-bright-last .ap-celeb-badge {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+  .ap-celeb-big {
+    font-size: clamp(2.5rem, 5vw, 3.85rem);
+    font-weight: 900;
+    line-height: 1.02;
+    color: #0f172a;
+    letter-spacing: -0.03em;
+    margin: 0 0 8px;
+  }
+  .ap-celeb-desc {
+    margin: 0 0 18px;
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: #334155;
+    max-width: 44ch;
+  }
+  .ap-step-track {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .ap-step-btn {
+    border: 0;
+    border-radius: 999px;
+    height: 10px;
+    padding: 0;
+    cursor: pointer;
+    background: #cbd5e1;
+    transition: transform 0.2s ease, background 0.3s ease, box-shadow 0.3s ease;
+  }
+  .ap-step-btn:hover { transform: scaleY(1.35); }
+  .ap-step-btn.done { background: #2563eb; }
+  .ap-step-btn.active {
+    background: #f59e0b;
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.7);
+  }
+  .ap-step-btn.active.bright-last-dot {
+    background: #1d9bf0;
+    box-shadow: 0 0 14px rgba(29, 155, 240, 0.95);
+  }
+  .ap-step-labels {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #64748b;
+    flex-wrap: wrap;
+  }
+  .ap-step-labels span { cursor: pointer; }
+  .ap-step-labels span.active { color: #0f172a; font-weight: 900; }
+  .ap-replay-row {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .ap-source {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #475569;
+  }
+
+  /* Right blue showcase card inside the single box */
+  .ap-showcase-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 245px;
+    border-radius: 24px;
+    padding: 26px;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(125deg, #2563eb 0%, #1d4ed8 65%, #1e3a8a 100%);
+    box-shadow: 0 18px 36px rgba(37, 99, 235, 0.28);
+    transition: background 0.45s ease, box-shadow 0.45s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ap-showcase-card.bright-last {
+    background: linear-gradient(125deg, #38bdf8 0%, #0284c7 48%, #2563eb 100%);
+    box-shadow: 0 22px 52px rgba(2, 132, 199, 0.58), 0 0 36px rgba(125, 211, 252, 0.72);
+    transform: scale(1.015);
+  }
+  .ap-showcase-card.step-enter {
+    animation: celebStepIn 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes celebStepIn {
+    0% { opacity: 0.25; transform: translateX(28px) scale(0.97); }
+    100% { opacity: 1; transform: translateX(0) scale(1); }
+  }
+  .ap-watermark {
+    position: absolute;
+    right: -8px;
+    bottom: -26px;
+    font-size: 6rem;
+    font-weight: 900;
+    color: rgba(255, 255, 255, 0.16);
+    pointer-events: none;
+    user-select: none;
+    line-height: 1;
+  }
+  .ap-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .ap-counter {
+    font-size: 0.88rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    opacity: 0.92;
+  }
+  .ap-trophy {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 900;
+    background: #fef08a;
+    color: #78350f;
+  }
+  .ap-card-body { position: relative; z-index: 1; }
+  .ap-card-stat {
+    font-size: clamp(2.2rem, 4vw, 3.1rem);
+    font-weight: 900;
+    line-height: 1.04;
+    margin-bottom: 6px;
+  }
+  .ap-card-title {
+    font-size: 1.04rem;
+    font-weight: 800;
+    color: #e0f2fe;
+    margin-bottom: 6px;
+  }
+  .ap-card-note {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.92);
+    max-width: 34ch;
+  }
+
+  /* Video Highlights & YOUTUBE VIDEO PLAYER */
+  #videos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 18px;
+  }
+  .video-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+  }
+  .video-card:hover {
+    transform: translateY(-3px) scale(1.012);
+    box-shadow: 0 14px 30px rgba(2, 132, 199, 0.16);
+  }
+  .video-frame {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #111;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    color: #e2e8f0;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .video-frame iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+  .video-card > span {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    background: rgba(2, 132, 199, 0.12);
+    color: #0369a1;
+    margin-bottom: 8px;
+  }
+  .video-card > h3 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 900; color: var(--text); }
+  .video-card > p { margin: 0; font-size: 0.9rem; color: var(--muted); font-weight: 600; }
+
+  /* Subject selector & summary */
+  .timeline-box {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 22px; display: grid; gap: 18px;
+  }
+  .years { display: flex; gap: 8px; flex-wrap: wrap; }
+  .yr-btn {
+    padding: 8px 13px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--surface-2); color: var(--text); font-weight: 800; cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.22s ease, background 0.2s ease;
+  }
+  .yr-btn:hover { box-shadow: 0 5px 14px rgba(217, 119, 6, 0.22); }
+  .yr-btn:active { transform: scale(1.04); }
+  .yr-btn.active { background: #d97706; color: #ffffff; border-color: transparent; }
+
+  /* ap.lk-inspired Gold Trend Card */
+  .gold-chart-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    padding: 26px 24px 22px;
+    color: #fffbeb;
+    background:
+      radial-gradient(circle at 88% 12%, rgba(254, 240, 138, 0.28) 0%, transparent 38%),
+      linear-gradient(125deg, #451a03 0%, #92400e 42%, #b45309 78%, #d97706 100%);
+    box-shadow: 0 18px 40px rgba(146, 64, 14, 0.28);
+  }
+  .gold-chart-top {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .gold-chart-title {
+    margin: 0; font-size: clamp(1.35rem, 2.8vw, 1.9rem);
+    font-weight: 900; letter-spacing: -0.01em; color: #ffffff;
+  }
+  .gold-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 800;
+    background: rgba(255, 251, 235, 0.16); border: 1px solid rgba(254, 240, 138, 0.45); color: #fef3c7;
+  }
+  .chart-stage { position: relative; width: 100%; height: 270px; }
+  .trend-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .trend-line-glow {
+    fill: none; stroke: #fef08a; stroke-width: 10;
+    stroke-linecap: round; stroke-linejoin: round; opacity: 0.42; filter: blur(5px);
+  }
+  .trend-line {
+    fill: none; stroke: url(#goldLineGrad); stroke-width: 5.5;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .node-group { cursor: pointer; transition: transform 0.2s ease; }
+  .node-ring {
+    fill: #78350f; stroke: #fef3c7; stroke-width: 3;
+    transition: r 0.2s ease, filter 0.25s ease;
+  }
+  .node-group[data-shine="true"] .node-ring {
+    fill: #fbbf24; stroke: #ffffff; stroke-width: 3.5;
+    filter: drop-shadow(0 0 10px rgba(254, 240, 138, 0.95));
+  }
+  .node-group[data-shine="true"]:hover .node-ring {
+    filter: drop-shadow(0 0 18px rgba(255, 255, 255, 1));
+  }
+  .node-group[data-shine="false"] .node-ring { opacity: 0.65; }
+  .node-val { fill: #ffffff; font-size: 16px; font-weight: 900; text-anchor: middle; }
+  .node-val.final { fill: #fef08a; font-size: 23px; }
+  .node-term { fill: rgba(255, 251, 235, 0.9); font-size: 12.5px; font-weight: 700; text-anchor: middle; }
+
+  /* Special Concepts — Blue ap.lk Hub Banner */
+  .concepts-banner {
+    display: grid;
+    grid-template-columns: minmax(250px, 0.95fr) minmax(320px, 1.45fr);
+    gap: 28px;
+    align-items: center;
+    padding: 34px 30px;
+    border-radius: 26px;
+    color: #ffffff;
+    background: linear-gradient(120deg, #1d9bf0 0%, #2589e8 52%, #3b9ef5 100%);
+    box-shadow: 0 16px 36px rgba(29, 155, 240, 0.24);
+  }
+  @media (max-width: 860px) {
+    .concepts-banner { grid-template-columns: 1fr; padding: 26px 20px; }
+  }
+  .concepts-title {
+    margin: 0 0 10px;
+    font-size: clamp(2rem, 3.8vw, 2.75rem);
+    font-weight: 900;
+    line-height: 1.08;
+    color: #ffffff;
+  }
+  .concepts-copy {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.92);
+    max-width: 40ch;
+  }
+  .concepts-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 600px) {
+    .concepts-list { grid-template-columns: 1fr; }
+  }
+  .concept-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.18s ease;
+  }
+  .concept-row:hover { background: rgba(255, 255, 255, 0.25); }
+  .concept-row:active { transform: scale(1.02); }
+  .concept-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .concept-tag {
+    width: 36px; height: 36px; flex-shrink: 0; border-radius: 999px;
+    display: grid; place-items: center; font-size: 0.78rem; font-weight: 900;
+    background: #ffffff; color: #0369a1;
+  }
+  .concept-meta { min-width: 0; }
+  .concept-name { display: block; font-size: 0.92rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .concept-handle { display: block; font-size: 0.76rem; font-weight: 700; color: rgba(255, 255, 255, 0.84); }
+  .concept-focus { font-size: 0.78rem; font-weight: 800; color: #e0f2fe; white-space: nowrap; }
+
+  .status-banner {
+    display: none; margin-top: 12px; padding: 12px 16px; border-radius: 12px; font-weight: 700;
+    background: rgba(2, 132, 199, 0.1); border: 1px solid rgba(2, 132, 199, 0.3); color: #0c4a6e;
+  }
+</style>
+</head>
+<body>
+  <div class="page-shine" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" data-glow-color="rgba(56, 189, 248, 0.28)">Kisandu Manujaya</a>
+      <nav class="links">
+        <a href="#results" data-glow-color="rgba(245, 158, 11, 0.26)">Subjects</a>
+        <a href="#mentor" data-glow-color="rgba(245, 158, 11, 0.24)">Mentor</a>
+        <a href="#batches" data-glow-color="rgba(16, 185, 129, 0.22)">Top Celebrates</a>
+        <a href="#community">Special Concepts</a>
+        <a href="#videos" data-glow-color="rgba(2, 132, 199, 0.24)">Videos</a>
+      </nav>
+      <div class="actions">
+        <button class="btn" id="langBtn" type="button" data-glow-color="rgba(99, 102, 241, 0.22)">සිං / EN</button>
+        <button class="btn primary" id="regBtn" type="button" data-glow-color="rgba(2, 132, 199, 0.32)">Register</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <div class="eyebrow" id="eyebrow">O/L &amp; Exam Hub • Structured Revision</div>
+      <h1 id="heroTitle">Focused Study — Built for Top District Ranks</h1>
+      <p class="lead" id="heroLead">
+        Bold white editorial hub with full-page reactive color shine, gold quote text,
+        a single animated Top Celebrates box, video highlights, a clean blue Special Concepts hub, and a live scroll-drawn gold marks curve.
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="#batches" data-glow-color="rgba(2, 132, 199, 0.3)">Join New Batch</a>
+        <a class="btn" href="#results" data-glow-color="rgba(245, 158, 11, 0.26)">Explore Subjects</a>
+      </div>
+      <div class="status-banner" id="regBanner">Registration link placeholder active — connect your form or LMS URL here.</div>
+      <div class="kpis">
+        <div class="kpi" data-glow-color="rgba(2, 132, 199, 0.2)"><div class="num">9</div><div class="lbl">Core O/L subjects</div></div>
+        <div class="kpi" data-glow-color="rgba(16, 185, 129, 0.2)"><div class="num">6</div><div class="lbl">Terms tracked (G10 &amp; G11)</div></div>
+        <div class="kpi" data-glow-color="rgba(245, 158, 11, 0.24)"><div class="num">A9</div><div class="lbl">Target grade benchmark</div></div>
+        <div class="kpi" data-glow-color="rgba(236, 72, 153, 0.2)"><div class="num">100%</div><div class="lbl">Are you ready</div></div>
+      </div>
+    </section>
+
+    <section id="mentor">
+      <div class="section-head">
+        <div>
+          <h2>Mentor &amp; Endorsements</h2>
+          <p class="sub">Credentials strip paired with gold-text academic quote cards.</p>
+        </div>
+      </div>
+      <div class="grid-3">
+        <article class="card quote-card" data-glow-color="rgba(245, 158, 11, 0.26)">
+          <h3>Academic Quote 01</h3>
+          <p class="quote-text">“බරපතල සංකල්ප පැහැදිලි සහජ අවබෝධයක් බවට පරිවර්තනය කරගැනීම යනු, ඉහළම ස්ථාන දිනාගන්නා අයව අන් අයගෙන් වෙන්කර දක්වන සාධකයයි.”</p>
+        </article>
+        <article class="card quote-card" data-glow-color="rgba(245, 158, 11, 0.26)">
+          <h3>Academic Quote 02</h3>
+          <p class="quote-text">“දෛනික සංසිද්ධි මූලික නියමයන් හා සම්බන්ධ කිරීම මගින්, දිගුකාලීන මතක තබා ගැනීමේ හැකියාව ඉහළ මට්ටමක පවත්වා ගත හැකිය.”</p>
+        </article>
+        <article class="card quote-card" data-glow-color="rgba(245, 158, 11, 0.26)">
+          <h3>Academic Quote 03</h3>
+          <p class="quote-text">“නිරන්තර පත්‍රිකා අභ්‍යාස සහ ශ්‍රේණිගත ප්‍රතිචාර මගින් විභාග දිනයේදී සන්සුන් බවක් ගොඩනැගේ.”</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="batches">
+      <div class="ap-celeb-shell" id="apCelebShell" data-glow-color="rgba(37, 99, 235, 0.28)">
+        <div>
+          <h2 class="ap-celeb-heading">Top &amp; Celebrates</h2>
+          <span class="ap-celeb-badge" id="apBadge">T1</span>
+          <div class="ap-celeb-big" id="apBigStat">Top 4th</div>
+          <p class="ap-celeb-desc" id="apDesc">Strong opening term standing across the cohort.</p>
+
+          <div class="ap-step-track" id="apStepTrack"></div>
+          <div class="ap-step-labels" id="apStepLabels"></div>
+
+          <div class="ap-replay-row">
+            <button class="btn" id="apReplayBtn" type="button">Replay Sequence</button>
+            <span class="ap-source" id="apSource">Click any step to read details ↗</span>
+          </div>
+        </div>
+
+        <div class="ap-showcase-card" id="apShowcaseCard">
+          <div class="ap-watermark" id="apWatermark">T1</div>
+          <div class="ap-card-top">
+            <span class="ap-counter" id="apCounter">01 / 04</span>
+            <span class="ap-trophy" id="apTrophy">🏆 T1</span>
+          </div>
+          <div class="ap-card-body">
+            <div class="ap-card-stat" id="apCardStat">Top 4th</div>
+            <div class="ap-card-title" id="apCardTitle">Grade 10 — 1st Term</div>
+            <div class="ap-card-note" id="apCardNote">Established a consistent baseline across Science, Maths, and structured papers.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="results">
+      <div class="section-head">
+        <div>
+          <h2>Term-by-Term Marks Curve</h2>
+          <p class="sub">Scroll to the graph to draw the golden shining line live; hover nodes &gt; 75 for shine.</p>
+        </div>
+      </div>
+
+      <div class="timeline-box">
+        <div class="years" id="subjectButtons"></div>
+        <div id="subjectDetail" class="card" style="background: var(--surface-2);"></div>
+
+        <div class="gold-chart-card" id="goldChartCard" data-glow-color="rgba(245, 158, 11, 0.32)">
+          <div class="gold-chart-top">
+            <h3 class="gold-chart-title" id="chartHeading">වාරයෙන් වාරය ලකුණු — Science</h3>
+            <span class="gold-badge" id="chartBadge">✦ G10 T1 → G11 T3 · Live Scroll</span>
+          </div>
+          <div class="chart-stage">
+            <svg class="trend-svg" id="trendSvg" viewBox="0 0 900 270" preserveAspectRatio="none" aria-label="Subject marks curve">
+              <defs>
+                <linearGradient id="goldLineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#fde68a" />
+                  <stop offset="55%" stop-color="#fbbf24" />
+                  <stop offset="100%" stop-color="#ffffff" />
+                </linearGradient>
+              </defs>
+              <path id="lineGlowPath" class="trend-line-glow" d="" />
+              <path id="lineMainPath" class="trend-line" d="" />
+              <g id="nodesLayer"></g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="community">
+      <div class="concepts-banner">
+        <div>
+          <h2 class="concepts-title">Special Concepts</h2>
+          <p class="concepts-copy">
+            Core systems needed to climb toward island-rank accuracy: active recall loops,
+            short-note decks, and timed paper breakdowns.
+          </p>
+        </div>
+
+        <div class="concepts-list" id="conceptsList"></div>
+      </div>
+    </section>
+
+    <section id="videos">
+      <div class="section-head">
+        <div>
+          <h2>Video Highlights</h2>
+          <p class="sub">Embedded YouTube videos configured in the VIDEOS array.</p>
+        </div>
+      </div>
+      <div id="videos-grid"></div>
+    </section>
+  </main>
+
+  <script>
+    const TERMS = ["G10 T1", "G10 T2", "G10 T3", "G11 T1", "G11 T2", "G11 T3"];
+    const DEFAULT_GLOW = "rgba(2, 132, 199, 0.18)";
+
+    const CELEBRATES = [
+      { label: "T1", emoji: "🏆", stat: "Top 4th", title: "Grade 10 — 1st Term", desc: "Strong opening term standing across the cohort.", note: "Established a consistent baseline across Science, Maths, and structured papers." },
+      { label: "Zonal", emoji: "🏅", stat: "3rd Place", title: "2025 Zonal S.S Exam", desc: "Zonal recognition for disciplined exam prep.", note: "Earned 3rd place under timed zonal conditions through active recall drills." },
+      { label: "80+ T.C", emoji: "🎓", stat: "80+ T.C", title: "Top 80+ Marks Certificates", desc: "Term 2 certificate milestones across core subjects.", note: "Collected 80+ marks certificates by pairing short notes with weekly papers." },
+      { label: "T2", emoji: "👑", stat: "Top 3rd", title: "Grade 10 — 2nd Term", desc: "Arrives last in bright blue — climbed into the top three.", note: "Error-log reviews and mark-scheme alignment pushed standing into the top 3.", isBrightLast: true }
+    ];
+
+    /* YOUTUBE VIDEOS */
+    const VIDEOS = [
+      {
+        tag: "Lock In",
+        title: "Aura Boy",
+        note: "Watch directly on this website.",
+        youtubeId: "7w2xt8cA_1E"
+      },
+      {
+        tag: "Lock In",
+        title: "Major scam Behind it",
+        note: "Watch directly on this website.",
+        youtubeId: "vfoWUhtqets"
+      },
+      {
+        tag: "Lock in",
+        title: "Success",
+        note: "Watch directly on this website.",
+        youtubeId: "cJfsLk2qEFE"
+      },
+      {
+        tag: "Mashup",
+        title: "Motivate",
+        note: "Watch directly on this website.",
+        youtubeId: "j09bYEDXEHk"
+      },
+      {
+        tag: "Refresh",
+        title: "2027 start",
+        note: "Watch directly on this website.",
+        youtubeId: "4kdfbyR2E9E"
+      },
+      {
+        tag: "Education",
+        title: "Island rank",
+        note: "Watch directly on this website.",
+        youtubeId: "XZ3JrGgxq-4"
+      }
+    ];
+
+    const CONCEPTS = [
+      { tag: "FC", name: "Flash Cards", handle: "@FC", focus: "Daily" },
+      { tag: "DC", name: "Discussion Class", handle: "@DC", focus: "Doubts" },
+      { tag: "MR", name: "Main Revision", handle: "@MR", focus: "Core" },
+      { tag: "AR", name: "Active Recall", handle: "@AR", focus: "Memory" },
+      { tag: "PP", name: "Past Papers", handle: "@PP", focus: "Speed" },
+      { tag: "SN", name: "Short Notes", handle: "@SN", focus: "80/20" }
+    ];
+
+    const DATA = [
+      { y: "Science", short: "Sci", glow: "rgba(245, 158, 11, 0.3)", marks: [82, 86, 90, 91, 93, 95], note: "Core practicals, diagrams, and structured short-answer drills." },
+      { y: "Maths", short: "Mat", glow: "rgba(245, 158, 11, 0.3)", marks: [84, 88, 92, 94, 96, 98], note: "Past paper speed, geometry proofs, and mark-scheme accuracy." },
+      { y: "English", short: "Eng", glow: "rgba(245, 158, 11, 0.28)", marks: [72, 74, 75, 76, 78, 80], note: "Comprehension, grammar precision, and guided writing." },
+      { y: "Civic", short: "Civ", glow: "rgba(245, 158, 11, 0.26)", marks: [68, 70, 72, 74, 75, 77], note: "Definitions, constitutional terms, and case-study structure." },
+      { y: "Buddhism", short: "Bud", glow: "rgba(245, 158, 11, 0.28)", marks: [74, 75, 76, 78, 80, 82], note: "Sutta context, ethical reasoning, and essay outlines." },
+      { y: "Sinhala", short: "Sin", glow: "rgba(245, 158, 11, 0.3)", marks: [75, 77, 79, 82, 85, 88], note: "Grammar rules, essay planning, and summary technique." },
+      { y: "Sinhala Lit.", short: "Lit", glow: "rgba(245, 158, 11, 0.28)", marks: [71, 74, 75, 77, 81, 84], note: "Character notes, poetic devices, and extract analysis." },
+      { y: "History", short: "His", glow: "rgba(245, 158, 11, 0.3)", marks: [76, 80, 83, 85, 88, 91], note: "Timelines, cause-effect tables, and map/source questions." },
+      { y: "Health", short: "Hea", glow: "rgba(245, 158, 11, 0.26)", marks: [69, 72, 74, 75, 77, 79], note: "Systems recall, nutrition facts, and structured MCQs." }
+    ];
+
+    let activeSubject = DATA[0].y;
+    let activeTermIdx = 5;
+    let celebIdx = 0;
+    let celebTimer = null;
+    let celebPlayedOnce = false;
+    let zoomTimer = null;
+    let shineTimer = null;
+    let pathLength = 1;
+    let scrollDrawProgress = 0;
+    let chartInView = false;
+
+    const mainEl = document.querySelector("main");
+    const apShellEl = document.getElementById("apCelebShell");
+    const apShowcaseEl = document.getElementById("apShowcaseCard");
+    const apTrackEl = document.getElementById("apStepTrack");
+    const apLabelsEl = document.getElementById("apStepLabels");
+    const conceptsListEl = document.getElementById("conceptsList");
+    const btnsEl = document.getElementById("subjectButtons");
+    const detailEl = document.getElementById("subjectDetail");
+    const chartCardEl = document.getElementById("goldChartCard");
+    const chartHeadingEl = document.getElementById("chartHeading");
+    const lineMainPath = document.getElementById("lineMainPath");
+    const lineGlowPath = document.getElementById("lineGlowPath");
+    const nodesLayer = document.getElementById("nodesLayer");
+
+    function triggerFullPageShine(color) {
+      document.documentElement.style.setProperty("--glow-color", color || DEFAULT_GLOW);
+      document.body.classList.remove("page-shining");
+      void document.body.offsetWidth;
+      document.body.classList.add("page-shining");
+      clearTimeout(shineTimer);
+      shineTimer = setTimeout(() => document.body.classList.remove("page-shining"), 1200);
+    }
+
+    function triggerSubtleZoom() {
+      mainEl.classList.remove("zoom-pulse");
+      void mainEl.offsetWidth;
+      mainEl.classList.add("zoom-pulse");
+      clearTimeout(zoomTimer);
+      zoomTimer = setTimeout(() => mainEl.classList.remove("zoom-pulse"), 240);
+    }
+
+    function spawnBlueFlare(x, y) {
+      const flare = document.createElement("span");
+      flare.className = "blue-flare";
+      flare.style.left = `${x}px`;
+      flare.style.top = `${y}px`;
+      document.body.appendChild(flare);
+      flare.addEventListener("animationend", () => flare.remove(), { once: true });
+    }
+
+    function renderCelebStep(idx, animate = true) {
+      celebIdx = Math.max(0, Math.min(CELEBRATES.length - 1, idx));
+      const item = CELEBRATES[celebIdx];
+
+      apShellEl.classList.toggle("is-bright-last", !!item.isBrightLast);
+      apShowcaseEl.classList.toggle("bright-last", !!item.isBrightLast);
+
+      if (animate) {
+        apShowcaseEl.classList.remove("step-enter");
+        void apShowcaseEl.offsetWidth;
+        apShowcaseEl.classList.add("step-enter");
+      }
+
+      document.getElementById("apBadge").textContent = item.label;
+      document.getElementById("apBigStat").textContent = item.stat;
+      document.getElementById("apDesc").textContent = item.desc;
+      document.getElementById("apWatermark").textContent = item.label;
+      document.getElementById("apCounter").textContent = `0${celebIdx + 1} / 0${CELEBRATES.length}`;
+      document.getElementById("apTrophy").textContent = `${item.emoji} ${item.label}`;
+      document.getElementById("apCardStat").textContent = item.stat;
+      document.getElementById("apCardTitle").textContent = item.title;
+      document.getElementById("apCardNote").textContent = item.note;
+
+      if (item.isBrightLast) {
+        triggerFullPageShine("rgba(29, 155, 240, 0.36)");
+      }
+
+      apTrackEl.querySelectorAll(".ap-step-btn").forEach((btn, i) => {
+        btn.classList.toggle("done", i < celebIdx);
+        btn.classList.toggle("active", i === celebIdx);
+        btn.classList.toggle("bright-last-dot", i === celebIdx && !!item.isBrightLast);
+      });
+
+      apLabelsEl.querySelectorAll("span").forEach((lbl, i) => {
+        lbl.classList.toggle("active", i === celebIdx);
+      });
+    }
+
+    function startCelebSequence() {
+      clearInterval(celebTimer);
+      let step = 0;
+      renderCelebStep(0, true);
+      celebTimer = setInterval(() => {
+        step += 1;
+        if (step >= CELEBRATES.length) {
+          clearInterval(celebTimer);
+          return;
+        }
+        renderCelebStep(step, true);
+      }, 680);
+    }
+
+    function initCelebBox() {
+      apTrackEl.innerHTML = "";
+      apLabelsEl.innerHTML = "";
+
+      CELEBRATES.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ap-step-btn";
+        btn.title = item.title;
+        btn.onclick = () => {
+          clearInterval(celebTimer);
+          renderCelebStep(idx, true);
+          triggerSubtleZoom();
+        };
+        apTrackEl.appendChild(btn);
+
+        const lbl = document.createElement("span");
+        lbl.textContent = item.label;
+        lbl.onclick = () => {
+          clearInterval(celebTimer);
+          renderCelebStep(idx, true);
+          triggerSubtleZoom();
+        };
+        apLabelsEl.appendChild(lbl);
+      });
+
+      renderCelebStep(0, false);
+
+      const celebObserver = new IntersectionObserver(
+        entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting && !celebPlayedOnce) {
+              celebPlayedOnce = true;
+              startCelebSequence();
+            }
+          });
+        },
+        { threshold: 0.35 }
+      );
+      celebObserver.observe(apShellEl);
+
+      document.getElementById("apReplayBtn").addEventListener("click", () => {
+        startCelebSequence();
+      });
+    }
+
+    /* DISPLAY VIDEOS */
+    function renderVideos() {
+      const grid = document.getElementById("videos-grid");
+
+      if (!grid) return;
+
+      grid.innerHTML = "";
+
+      VIDEOS.forEach((vid) => {
+        const card = document.createElement("div");
+        card.className = "video-card";
+
+        const frame = document.createElement("div");
+        frame.className = "video-frame";
+
+        if (vid.youtubeId) {
+          const iframe = document.createElement("iframe");
+
+          iframe.src =
+            "https://www.youtube-nocookie.com/embed/" +
+            encodeURIComponent(vid.youtubeId);
+
+          iframe.title = vid.title;
+          iframe.allow =
+            "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+          iframe.allowFullscreen = true;
+          iframe.loading = "lazy";
+          iframe.referrerPolicy = "strict-origin-when-cross-origin";
+
+          frame.appendChild(iframe);
+        } else {
+          frame.textContent = "Add a YouTube video ID";
+        }
+
+        const tag = document.createElement("span");
+        tag.textContent = vid.tag;
+
+        const title = document.createElement("h3");
+        title.textContent = vid.title;
+
+        const note = document.createElement("p");
+        note.textContent = vid.note;
+
+        card.appendChild(frame);
+        card.appendChild(tag);
+        card.appendChild(title);
+        card.appendChild(note);
+
+        grid.appendChild(card);
+      });
+    }
+
+    function renderConcepts() {
+      conceptsListEl.innerHTML = "";
+      CONCEPTS.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "concept-row";
+        row.innerHTML = `
+          <div class="concept-left">
+            <div class="concept-tag">${item.tag}</div>
+            <div class="concept-meta">
+              <span class="concept-name">${item.name}</span>
+              <span class="concept-handle">${item.handle}</span>
+            </div>
+          </div>
+          <span class="concept-focus">${item.focus}</span>
+        `;
+        row.addEventListener("click", () => triggerSubtleZoom());
+        conceptsListEl.appendChild(row);
+      });
+    }
+
+    function buildSmoothPath(points) {
+      if (points.length === 0) return "";
+      if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
+      let d = `M ${points[0].x} ${points[0].y}`;
+      for (let i = 0; i < points.length - 1; i++) {
+        const p0 = points[i];
+        const p1 = points[i + 1];
+        const midX = (p0.x + p1.x) / 2;
+        d += ` C ${midX} ${p0.y}, ${midX} ${p1.y}, ${p1.x} ${p1.y}`;
+      }
+      return d;
+    }
+
+    function applyLineProgress(progress) {
+      const clamped = Math.max(0, Math.min(1, progress));
+      const offset = pathLength * (1 - clamped);
+      lineMainPath.style.strokeDasharray = pathLength;
+      lineMainPath.style.strokeDashoffset = offset;
+      lineGlowPath.style.strokeDasharray = pathLength;
+      lineGlowPath.style.strokeDashoffset = offset;
+
+      const nodeGroups = nodesLayer.querySelectorAll(".node-group");
+      nodeGroups.forEach((g, idx) => {
+        const threshold = idx / Math.max(1, nodeGroups.length - 1);
+        g.style.opacity = clamped >= threshold - 0.08 ? "1" : "0.18";
+      });
+    }
+
+    function updateScrollDraw() {
+      const rect = chartCardEl.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      const start = vh * 0.92;
+      const end = vh * 0.25;
+      const raw = (start - rect.top) / Math.max(1, start - end);
+      scrollDrawProgress = Math.max(chartInView ? 0.25 : 0, Math.min(1, raw));
+      applyLineProgress(scrollDrawProgress);
+    }
+
+    function renderSubjects(replayDraw = false) {
+      const cur = DATA.find(d => d.y === activeSubject) || DATA[0];
+      chartHeadingEl.textContent = `වාරයෙන් වාරය ලකුණු — ${cur.y}`;
+
+      btnsEl.innerHTML = "";
+      DATA.forEach(item => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "yr-btn" + (item.y === cur.y ? " active" : "");
+        b.textContent = item.y;
+        b.dataset.glowColor = item.glow;
+        b.addEventListener("mouseenter", () => triggerFullPageShine(item.glow));
+        b.onclick = () => {
+          activeSubject = item.y;
+          triggerFullPageShine(item.glow);
+          triggerSubtleZoom();
+          renderSubjects(true);
+        };
+        btnsEl.appendChild(b);
+      });
+
+      const minMark = Math.min(...cur.marks);
+      const maxMark = Math.max(...cur.marks);
+      const spread = Math.max(1, maxMark - minMark);
+
+      const width = 900;
+      const padX = 72;
+      const usableW = width - padX * 2;
+      const points = cur.marks.map((mark, idx) => {
+        const x = padX + (idx / (cur.marks.length - 1)) * usableW;
+        const norm = maxMark === minMark ? 0.6 : (mark - minMark) / spread;
+        const y = 212 - norm * 140;
+        return { x, y, mark, term: TERMS[idx], idx };
+      });
+
+      const pathD = buildSmoothPath(points);
+      lineMainPath.setAttribute("d", pathD);
+      lineGlowPath.setAttribute("d", pathD);
+      pathLength = lineMainPath.getTotalLength() || 1;
+
+      nodesLayer.innerHTML = "";
+      points.forEach(pt => {
+        const isFinal = pt.idx === points.length - 1;
+        const shines = pt.mark > 75;
+        const isSelected = pt.idx === activeTermIdx;
+
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "node-group");
+        g.setAttribute("data-shine", shines ? "true" : "false");
+        g.addEventListener("mouseenter", () => {
+          if (shines) triggerFullPageShine(cur.glow);
+        });
+        g.onclick = () => {
+          activeTermIdx = pt.idx;
+          triggerSubtleZoom();
+          renderSubjects(false);
+        };
+
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("class", "node-ring");
+        circle.setAttribute("cx", pt.x);
+        circle.setAttribute("cy", pt.y);
+        circle.setAttribute("r", isFinal ? 12 : isSelected ? 8.5 : 6.5);
+
+        const valText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        valText.setAttribute("class", "node-val" + (isFinal ? " final" : ""));
+        valText.setAttribute("x", pt.x);
+        valText.setAttribute("y", pt.y - (isFinal ? 20 : 15));
+        valText.textContent = pt.mark;
+
+        const termText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        termText.setAttribute("class", "node-term");
+        termText.setAttribute("x", pt.x);
+        termText.setAttribute("y", 252);
+        termText.textContent = pt.term;
+
+        g.append(circle, valText, termText);
+        nodesLayer.appendChild(g);
+      });
+
+      if (replayDraw) {
+        scrollDrawProgress = 0.08;
+        applyLineProgress(scrollDrawProgress);
+        requestAnimationFrame(() => updateScrollDraw());
+      } else {
+        applyLineProgress(Math.max(scrollDrawProgress, 0.35));
+      }
+
+      const avg = (cur.marks.reduce((sum, n) => sum + n, 0) / cur.marks.length).toFixed(1);
+      const delta = cur.marks[5] - cur.marks[0];
+      const deltaLabel = delta >= 0 ? `+${delta}` : `${delta}`;
+
+      detailEl.innerHTML = `
+        <strong>${cur.y} — Avg ${avg} | Range ${minMark}–${maxMark} | G10 T1 → G11 T3: ${deltaLabel} | Selected: ${TERMS[activeTermIdx]} (${cur.marks[activeTermIdx]})</strong>
+        <p class="sub">${cur.note}</p>
+      `;
+    }
+
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          chartInView = entry.isIntersecting;
+          updateScrollDraw();
+        });
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(chartCardEl);
+
+    window.addEventListener("scroll", updateScrollDraw, { passive: true });
+    window.addEventListener("resize", updateScrollDraw, { passive: true });
+
+    document.querySelectorAll("[data-glow-color]").forEach(el => {
+      el.addEventListener("mouseenter", () => triggerFullPageShine(el.dataset.glowColor));
+    });
+
+    document.addEventListener("click", e => {
+      if (e.target.closest("a, button, .concept-row, .kpi")) {
+        spawnBlueFlare(e.clientX, e.clientY);
+        triggerSubtleZoom();
+      }
+    });
+
+    document.getElementById("regBtn").addEventListener("click", () => {
+      document.getElementById("regBanner").style.display = "block";
+    });
+
+    let si = false;
+    document.getElementById("langBtn").addEventListener("click", () => {
+      si = !si;
+      document.getElementById("eyebrow").textContent = si
+        ? "O/L සහ විභාග මධ්‍යස්ථානය • සැලසුම්ගත පුනරීක්ෂණ"
+        : "O/L & Exam Hub • Structured Revision";
+      document.getElementById("heroTitle").textContent = si
+        ? "අවධානයෙන් ඉගෙනුම — ඉහළම ප්‍රතිඵල සඳහා"
+        : "Focused Study — Built for Top District Ranks";
+      document.getElementById("heroLead").textContent = si
+        ? "සුදු පසුබිම, මුළු පිටුවටම බලපාන වර්ණ දීප්තිය, රන්වන් උපුටන පෙළ, තනි Top Celebrates පෙට්ටිය, වීඩියෝ, නිල් පැහැති Special Concepts සහ සජීවී රන්වන් ලකුණු ප්‍රස්ථාරය."
+        : "Bold white editorial hub with full-page reactive color shine, gold quote text, a single animated Top Celebrates box, video highlights, a clean blue Special Concepts hub, and a live scroll-drawn gold marks curve.";
+    });
+
+    initCelebBox();
+    /* LOAD VIDEOS */
+    document.addEventListener("DOMContentLoaded", renderVideos);
+    renderVideos();
+    renderConcepts();
+    renderSubjects(true);
+  </script>
+</body>
+</html>
+```[cite: 1, 2]

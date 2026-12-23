@@ -1,0 +1,37 @@
+/* BRAND TEXT ANIMATION */
+.brand {
+  position: relative;
+  display: inline-block;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  font-size: 1.15rem;
+  background: linear-gradient(
+    110deg,
+    var(--text) 0%,
+    var(--text) 38%,
+    #ffffff 48%,
+    var(--accent) 52%,
+    var(--text) 62%,
+    var(--text) 100%
+  );
+  background-size: 240% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transition: background-position 0.65s ease, text-shadow 0.3s ease;
+}
+
+.brand:hover,
+.brand:focus-visible {
+  background-position: 0% 0;
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.45));
+}
+
+/* YOUTUBE VIDEO PLAYER */
+.video-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
